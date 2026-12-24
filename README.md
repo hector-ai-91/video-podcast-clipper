@@ -1,12 +1,13 @@
 # Video Podcast Clipper
 
-**Turn long-form video into viral vertical clips.** Face-tracked smart crop follows the speaker. An 8-dimension neuro-engagement rubric finds the moments worth clipping. Animated captions in three styles. Works with Claude Code, Cursor, Codex, Hermes, or standalone.
+**Turn long-form video into viral vertical clips.** Face-tracked smart crop follows the speaker. An 8-dimension neuro-engagement rubric finds the moments worth clipping. Animated captions in three styles. Review pages collect timestamped feedback before finals. Works with Claude Code, Cursor, Codex, or standalone.
 
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.8+-blue" alt="Python 3.8+">
   <img src="https://img.shields.io/badge/ffmpeg-required-green" alt="ffmpeg required">
   <img src="https://img.shields.io/badge/license-MIT-brightgreen" alt="MIT License">
   <img src="https://img.shields.io/badge/platform-linux%20%7C%20macOS-lightgrey" alt="Linux | macOS">
+  <img src="https://img.shields.io/badge/version-1.1.0-blueviolet" alt="Version 1.1.0">
 </p>
 
 ---
@@ -37,17 +38,19 @@ To generate your own demo: drop any MP4 in the folder, run the pipeline, and che
 
 - **Podcasters and interviewers** repurposing long episodes into social clips
 - **Content marketing agencies** clipping client videos at scale
-- **AI coding agent users** (Claude Code, Cursor, Codex, Hermes, Windsurf) who want to delegate the entire pipeline to an agent
+- **AI coding agent users** (Claude Code, Cursor, Codex, Windsurf) who want to delegate the entire pipeline to an agent
 - **Solo creators** who want quality clips without a video editor
 
 ---
 
 ## What You Get
 
-- **Smart moment selection** — Not random. Not keyword grep. A neuroscience-informed 8-dimension scoring rubric finds segments people actually watch to the end.
+- **Smart moment selection** — Not random. Not keyword grep. A neuroscience-informed 8-dimension scoring rubric finds segments people actually watch to the end. A second short-form matrix (v2) adds the signals that make a 30-second clip travel: surprise, story, relatability, debate.
 - **Face-tracked vertical crop** — MediaPipe FaceLandmarker (468-point mesh) follows the speaker's face frame by frame. Smooth, natural 9:16 framing. Handles split-screen automatically.
 - **Animated captions** — Remotion-rendered overlays with per-word pop-in, active word highlighting, or bouncy color cycling. Three styles: Clean, Bold, Bounce.
 - **Platform-ready exports** — One command outputs correctly encoded files for YouTube Shorts (12 Mbps), TikTok (10 Mbps cap), and Instagram Reels (4.5 Mbps).
+- **Review pages** — A static HTML page with a video player and timestamped comments, so a reviewer marks the exact second to fix and hands back machine-readable notes.
+- **Quality gates** — A render gate checks title lockups, layout padding, and caption margins on rendered reviews; a scan finds the clip pool in a screen-recording master.
 - **Zero API costs** — Everything runs locally. No transcription API bills. No cloud rendering fees.
 
 ---
@@ -64,7 +67,7 @@ pip install faster-whisper mediapipe opencv-python-headless
 #    "Clip this video: source.mp4"
 ```
 
-**One prompt for AI agent users:** paste this into Claude Code, Cursor, or Hermes:
+**One prompt for AI agent users:** paste this into Claude Code, Cursor, or Codex:
 
 > Load the video-podcast-clipper skill, then clip source.mp4. Use face-tracked smart crop, bold captions, and export for all platforms.
 
@@ -95,6 +98,28 @@ First clip renders in ~2-4 minutes on CPU (depending on source length). GPU (NVI
 
 ---
 
+## Short-Form Scoring Matrix (v2)
+
+Long-form episodes and short clips are scored differently. For short-form selection use [`references/shorts-scoring-matrix-v2.md`](references/shorts-scoring-matrix-v2.md) — the single source of truth for short scoring.
+
+| Dimension | Weight |
+|-----------|--------|
+| Hook Strength | 30% |
+| Standalone Coherence | 25% |
+| Emotional Intensity | 20% |
+| Value Density | 15% |
+| Payoff Quality | 10% |
+
+Same 65 pass line, so scores stay comparable with v1 (kept alongside for reference). What v2 adds:
+
+- **8 principles as signals** — usefulness, entertainment, relatability, surprise, debate, emotionality, story, novelty. Tag only the ones a moment honestly carries; never force-fit.
+- **Combination adjustment** — moments that carry more than one principle score above their base.
+- **Structure check** — the opening must land a surprise, and the ending must resolve as a payoff instead of trailing off.
+
+Record each candidate as e.g. `principles: surprise+relatability+usefulness (3)`.
+
+---
+
 ## Caption Styles
 
 | Style | Font | Look | Best For |
@@ -116,7 +141,7 @@ python3 scripts/transcribe.py --source source.mp4 --model base
 ```
 
 ### 2. Score & Select
-The agent reads `transcript.json`, applies the 8-dimension rubric, and outputs 6-12 candidates. You approve which to render.
+The agent reads `transcript.json`, applies the scoring matrix, and outputs 6-12 candidates. You approve which to render.
 
 ### 3. Face Track
 ```bash
@@ -154,6 +179,66 @@ bash scripts/export.sh --clips clips.json --platform all
 
 ---
 
+## Review Pages (Timestamped Comments)
+
+Render a review cut first, collect notes on a page, then render finals once. The review page is a static HTML page: an HTML5 `<video>` player plus a comment widget anchored to the playhead.
+
+**Reviewer flow**
+
+1. Play the clip. Pause where the note belongs.
+2. Click **Add comment at m:ss** — the button label tracks the playhead, so the note anchors to that exact second.
+3. Type the comment and save.
+4. Click **Copy JSON** when done. The page writes a `video-review-comments` v1 payload to the clipboard — paste it back into chat.
+
+**What the page does**
+
+- One `<section class="lesson">` per clip, each with its own `data-video` file, `data-key`, and duration.
+- Comments are `{id, t, body}` objects stored in browser local storage under `data-key` — reload-safe. Give each new clip a new key, and never change a key once a reviewer has comments on it.
+- Chips in the comment list seek to their timestamp. Comments edit and delete in place; Ctrl+Enter saves.
+- The `#payload` block holds the ingest shape: `{type:"video-review-comments", version:1, lessons:[{lesson, title, video_file, duration, page_url, comments:[{n, timestamp:"m:ss", seconds, text}]}]}`, chronological per clip.
+
+**Use the example**
+
+[`review-pages/`](review-pages/) is a working template with synthetic placeholder content — four files: `index.html`, `example-review.mp4` (a generated 6 s 540×960 placeholder clip, no client media), `poster.jpg`, and `manifest.json`. Copy it, swap in your own review render, and host the folder anywhere static.
+
+```bash
+cp -r review-pages/ my-review/                 # index.html, example-review.mp4, poster.jpg, manifest.json
+# Replace the placeholder clip (keep filenames, or update both data-video and <video src> in index.html):
+cp exports/vertical/01.mp4 my-review/example-review.mp4
+ffmpeg -y -ss 1.0 -i my-review/example-review.mp4 -frames:v 1 -q:v 3 my-review/poster.jpg
+python3 -m http.server 8000 -d my-review/
+# open http://localhost:8000/
+```
+
+Set the page's own URL constant (`PAGE`) to where it will live, and edit each section's `data-title`, `data-dur`, `data-video`, and `data-key` for your clip. Serve the folder so its directory URL returns the page. The page has no server dependency — comments live in the reviewer's browser until they copy the JSON. `manifest.json` records the example's file list and `index.html` hash; regenerate it if you edit the page.
+
+The full page contract — file layout, element wiring, payload shape, and a worked example — is in [`references/review-page-comments.md`](references/review-page-comments.md).
+
+---
+
+## Helper Scripts
+
+| Script | What It Does |
+|--------|--------------|
+| `scripts/hook_strip.py` | Dense reference-hook frame strip. Extracts 8 labelled frames from a local video — 0 s, 1 s, 2 s, 3 s, then 20/40/60/80% of duration — at native aspect (no crop, no scale) and writes `manifest.json`. Reads local files only; no downloads. |
+| `scripts/render_gate.py` | Pixel gate for review renders. Grabs t=1.2 s and t=3.4 s from each file and checks the title lockup fills its bar and is gone by 3.4 s, that band layout keeps its padding and full layout has none, and that caption ink stays inside the margins. Exits 1 on any failure. |
+| `scripts/scratch_stability_scan.py` | Screen-recording census. `census` flags every static run long enough to be a clip candidate; `box` checks whether a candidate window is still inside the exact crop rectangle you will render. |
+
+```bash
+# Reference hook strip for a local reference clip
+python3 scripts/hook_strip.py reference.mp4 --out strips/
+
+# Gate rendered review files (band layout = padded; full = edge to edge)
+python3 scripts/render_gate.py exports/vertical/*.mp4 --layout band
+
+# Find the clip pool in a screen-recording master
+python3 scripts/scratch_stability_scan.py census --master master.mp4
+```
+
+A dense hook strip describes a reference format concretely — the opening seconds of a clip you already rate — before you adapt that structure to a new clip. It reads a local file only: never download, scrape, or repost someone else's reel. See [`references/reference-hook-strip.md`](references/reference-hook-strip.md).
+
+---
+
 ## Platform Export Specs
 
 | Platform | Codec | Video Bitrate | Audio | Max Duration |
@@ -184,6 +269,12 @@ pip install yt-dlp
 cd scripts/captions_remotion && npm install
 ```
 
+The helper scripts need `PIL` (Pillow) and `ffmpeg`/`ffprobe` on `PATH`:
+
+```bash
+pip install pillow
+```
+
 ---
 
 ## How It Compares
@@ -197,6 +288,7 @@ cd scripts/captions_remotion && npm install
 | Open source | ✅ MIT | ❌ | ❌ | ❌ | ✅ |
 | Works via AI agents | ✅ native | ❌ | ❌ | ❌ | ❌ |
 | Platform export presets | ✅ YT/TT/IG | ✅ | ✅ | ✅ | ❌ manual |
+| Timestamped review pages | ✅ static HTML, no server | ❌ | ✅ | ❌ | ❌ |
 
 ---
 
@@ -222,6 +314,9 @@ project/
 ├── clips.json              # Clip definitions & scores
 ├── face_data.json          # Per-frame face positions
 ├── crop_data.json          # Smart crop keyframes
+├── SKILL.md                # Agent-facing pipeline skill
+├── CONTRIBUTING.md
+├── LICENSE                 # MIT
 ├── scripts/
 │   ├── transcribe.py       # faster-whisper transcription
 │   ├── snap_boundaries.py  # Snap cuts to word/sentence boundaries
@@ -229,14 +324,46 @@ project/
 │   ├── smart_crop.py       # Compute animated crop keyframes
 │   ├── render.py           # Render vertical + horizontal clips
 │   ├── render_captions.py  # Prepare Remotion caption data
+│   ├── render_all.js       # Batch Remotion caption render
 │   ├── export.sh           # Platform-specific encoding
+│   ├── hook_strip.py       # Reference-hook frame strip (local files)
+│   ├── render_gate.py      # Pixel gate for review renders
+│   ├── scratch_stability_scan.py  # Clip-pool census for screen recordings
 │   └── captions_remotion/  # Remotion caption rendering project
 ├── exports/
 │   ├── horizontal/         # Source resolution (crf 18)
 │   └── vertical/           # 1080x1920 (crf 23)
-└── references/
-    └── scoring-rubric.md   # Full 8-dimension rubric
+├── review-pages/           # Static review-page example/template (copy, swap media, serve)
+│   ├── index.html          # Player + timestamped comment widget, Copy JSON payload
+│   ├── example-review.mp4  # Synthetic 6 s 540×960 placeholder clip
+│   ├── poster.jpg          # Poster frame for the placeholder clip
+│   └── manifest.json       # Publish manifest example (file list + index hash)
+└── references/             # 22 docs: 20 new in v1.1.0, 1 updated, 1 existing
+    ├── scoring-rubric.md              # 8-dimension long-form rubric (65 pass line)
+    ├── clip-extraction-best-practices.md  # Word-boundary + ffmpeg safety (updated in v1.1.0)
+    ├── brand-systems.md
+    ├── blurred-background-vertical-2026-06-27.md
+    ├── clip-boundary-alignment.md
+    ├── descript-native-shorts-2026-10-14.md
+    ├── episode-clipping-workflow-2026-06-26.md
+    ├── face-tracked-vertical-crop-2026-06-26.md
+    ├── hls-streaming-extraction-2026-06-27.md
+    ├── reference-hook-strip.md
+    ├── review-page-comments.md
+    ├── screenshare-band-v1.md
+    ├── setup-verification-2026-07-15.md
+    ├── short-caption-copy.md
+    ├── short-revision-rounds.md
+    ├── short-title-and-captions.md
+    ├── shorts-8-principles.md
+    ├── shorts-scoring-matrix-v1.md
+    ├── shorts-scoring-matrix-v2.md
+    ├── thumbnail-composition.md
+    ├── title-lockup-v1.md
+    └── variable-framing-ffmpeg-shorts.md
 ```
+
+v1.1.0 adds 27 new files (20 references, 3 helper scripts, 4 review-page files) and updates `references/clip-extraction-best-practices.md`.
 
 ---
 
@@ -253,6 +380,16 @@ project/
 **Can I run it without an AI agent?** Yes. Each script is standalone. Run the pipeline steps manually from the command line.
 
 **How accurate is the face tracking?** MediaPipe FaceLandmarker achieves ~98% face detection on well-lit, front-facing footage. Low light, side profiles, and fast movement reduce accuracy. The smart crop engine fills gaps with interpolation and falls back to center crop.
+
+**Where do review comments live?** In the reviewer's browser (local storage), keyed per clip. Nothing is uploaded. The reviewer hands them back by clicking **Copy JSON** and pasting the payload.
+
+**Can I use the review page for a private/paid review?** The page is static, so anything you serve it from can reach it. Put it behind your own access control if the clip is unreleased.
+
+---
+
+## Versioning
+
+This project follows [semantic versioning](https://semver.org/). See [CHANGELOG.md](CHANGELOG.md) for release history and [RELEASE_NOTES_v1.1.0.md](RELEASE_NOTES_v1.1.0.md) for the v1.1.0 summary — current version **1.1.0**.
 
 ---
 
@@ -279,6 +416,7 @@ Open an issue to discuss before submitting a PR. See [CONTRIBUTING.md](CONTRIBUT
 | [ffmpeg](https://ffmpeg.org/) | Video processing | LGPL/GPL |
 | [Remotion](https://remotion.dev/) | Animated captions (optional) | Source-available |
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | YouTube downloads (optional) | Unlicense |
+| [Pillow](https://python-pillow.org/) | Render gate image checks | MIT-CMU |
 
 ---
 

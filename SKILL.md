@@ -6,7 +6,7 @@ description: >
   a neuroscience-informed 8-dimension rubric, tracks faces with MediaPipe for smart
   crop positioning, renders vertical 1080x1920 clips with ffmpeg, generates animated
   captions with Remotion, and exports platform-optimized files.
-  Works with any AI coding agent (Claude Code, Hermes, OpenClaw, Codex, etc.).
+  Works with any AI coding agent (Claude Code, Cursor, OpenClaw, Codex, etc.).
   Use when the user says "clip this", "extract shorts", "make clips", "short-form",
   "vertical clips", "reels", "shorts", "tiktok", or "repurpose".
 allowed-tools:

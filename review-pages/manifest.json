@@ -1,0 +1,18 @@
+{
+  "files": [
+    {
+      "local": "review-pages/index.html",
+      "remote": "index.html"
+    },
+    {
+      "local": "review-pages/poster.jpg",
+      "remote": "poster.jpg"
+    },
+    {
+      "local": "review-pages/example-review.mp4",
+      "remote": "example-review.mp4"
+    }
+  ],
+  "index_sha256": "798e732abd6bfef86bd385f5db6e67b333212b3acf4c83b04d18184faf26c60c",
+  "index_bytes": 14524
+}

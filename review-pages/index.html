@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Example Show — Example Guest · Short review</title>
+<style>
+  :root { --paper:#F8FAFC; --ink:#0A1830; --pulse:#4FD8FF; --gold:#E8A33D; --line:#16304f; --panel:#0E2A47; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--ink); color:var(--paper);
+         font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif }
+  header, main, footer { max-width:1100px; margin:0 auto; padding:0 20px }
+  header { padding-top:40px; padding-bottom:8px; border-bottom:1px solid var(--line) }
+  h1 { font-size:26px; margin:0 0 6px; letter-spacing:-.01em }
+  .sub { color:#9fb3c8; margin:0 0 18px; font-size:14px }
+  .note { background:var(--panel); border-left:3px solid var(--pulse); padding:12px 16px;
+          font-size:14px; color:#c9d8e8; margin:18px 0 0 }
+  .row { padding:26px 0; border-bottom:1px solid var(--line) }
+  .meta { display:flex; gap:10px; align-items:center; font-size:12px;
+          letter-spacing:.09em; text-transform:uppercase; color:var(--pulse); flex-wrap:wrap }
+  .dur { color:#7d93aa }
+  h2 { font-size:19px; margin:6px 0 12px; font-weight:600 }
+  video { width:100%; max-width:420px; max-height:70vh; background:#000; border-radius:6px; display:block }
+  .file { font-size:12px; color:#7d93aa; margin:8px 0 0 }
+  .qa { font-size:13px; color:#b7c7d8; margin:10px 0 0 }
+  .qa li { margin:2px 0 }
+  a { color:#d6e4f2 }
+  .btn { font:600 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif; letter-spacing:.02em;
+         border:1px solid #2a4a6b; background:var(--panel); color:var(--paper); padding:10px 14px;
+         border-radius:9px; cursor:pointer }
+  .btn:hover { border-color:var(--pulse); color:var(--pulse) }
+  .btn.primary { background:var(--pulse); border-color:var(--pulse); color:#06131f }
+  .btn.primary:hover { background:#7ee4ff; color:#06131f }
+  .bar { margin:12px 0 0; display:flex; gap:10px; align-items:center; flex-wrap:wrap }
+  .comments { margin-top:18px; border:1px solid var(--line); border-radius:10px; padding:14px 16px; background:#0b233b }
+  .chead { display:flex; align-items:baseline; gap:10px; margin-bottom:10px }
+  .chead h3 { font-size:15px; margin:0; font-weight:600 }
+  .count { font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif; color:#06131f;
+           background:var(--pulse); border-radius:999px; padding:4px 9px }
+  .composer { border:1px solid var(--pulse); border-radius:10px; padding:12px; margin-bottom:12px; background:#0f2c4a }
+  .ctime { font-weight:600; font-size:13px; color:var(--pulse); margin-bottom:8px }
+  textarea { width:100%; min-height:78px; resize:vertical; border:1px solid #2a4a6b; border-radius:8px;
+             padding:10px 12px; font:15px/1.5 inherit; color:var(--paper); background:#08182c }
+  textarea:focus { outline:2px solid var(--pulse); outline-offset:1px }
+  .acts { display:flex; gap:8px; margin-top:9px; align-items:center; flex-wrap:wrap }
+  .hint { font-size:12.5px; color:#7d93aa }
+  .clist { display:flex; flex-direction:column; gap:10px }
+  .citem { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#08182c }
+  .crow { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:6px }
+  .cacts { display:flex; gap:6px }
+  .nts { font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif; color:#06131f;
+         background:var(--pulse); border:0; border-radius:6px; padding:5px 8px; cursor:pointer }
+  .nts:hover { background:var(--gold); color:#06131f }
+  .editbtn, .del { font:600 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;
+         color:#c9d8e8; background:none; border:1px solid #2a4a6b; border-radius:6px; padding:5px 8px; cursor:pointer }
+  .editbtn:hover { border-color:var(--pulse); color:var(--pulse) }
+  .del:hover { border-color:#C0392B; color:#ff8a7a }
+  .nb { font-size:15px; white-space:pre-wrap }
+  .payload { margin-top:28px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px 18px }
+  .payload .phead { display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:8px }
+  .payload h2 { margin:0 }
+  pre { margin:12px 0 0; padding:12px; background:#08182c; border:1px solid var(--line); border-radius:8px;
+        font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; color:#c9d8e8;
+        max-height:420px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere }
+  details.cap { margin:10px 0 0 }
+  details.cap summary { cursor:pointer; color:var(--pulse); font-size:13.5px }
+  pre.capbox { white-space:pre-wrap; background:#08182c; border:1px solid var(--line); border-radius:8px;
+                padding:10px 12px; font:13px/1.5 inherit; color:#dbe7f3; margin:8px 0 4px }
+  footer { padding:24px 20px 40px; color:#7d93aa; font-size:12.5px }
+  @media (max-width:760px) {
+    header, main, footer { padding-left:14px; padding-right:14px }
+    video { max-width:100% }
+  }
+</style></head><body>
+<header>
+  <h1>Example Show — Example Guest · Short review</h1>
+  <p class="sub">Template example · 1 short · review cut 540×960 (9:16) · 0:06.00 · synthetic placeholder media · unlisted/noindex</p>
+  <div class="note"><strong>How to give feedback:</strong> play the short, pause where you want a note, then click
+  <strong>Add comment at m:ss</strong> — the comment anchors to that exact timecode. Comments stay in this browser
+  until you hit <strong>Copy JSON</strong> at the bottom and paste it in chat.</div>
+</header>
+<main>
+
+<section class="lesson row" data-lesson="example-1" data-title="Example Clip Title"
+         data-video="example-review.mp4" data-dur="0:06.00"
+         data-key="example-show-example-guest-comments-v1">
+  <div class="meta"><span>Short 1</span><span class="dur">0:06.00 · 540×960 review · 24 fps</span>
+  <span class="dur">Example Show · Example Guest · synthetic placeholder</span></div>
+  <h2>Example Clip Title</h2>
+  <video controls preload="metadata" playsinline poster="poster.jpg"
+         src="example-review.mp4"></video>
+  <div class="bar"><button class="btn add" type="button">Add comment at 0:00</button>
+  <span class="hint">Pauses the short and opens a comment at the playhead.</span></div>
+  <p class="file">
+   <a href="example-review.mp4">540×960 review (placeholder mp4)</a>
+   · <a href="poster.jpg">poster.jpg</a>
+   · synthetic 6 s clip · title on screen 0:00–0:03 (placeholder)</p>
+  <ul class="qa">
+    <li><strong>Pick:</strong> placeholder description of why this moment is worth clipping — replace with the real selection rationale.</li>
+    <li><strong>On screen:</strong> title “EXAMPLE CLIP TITLE” (bold, 3.0 s); burned captions; 24 cues.</li>
+    <li><strong>Gates:</strong> placeholder for verify results — frame count, A/V drift, loudness, caption extent, render audit.</li>
+  </ul>
+  <details class="cap"><summary>Caption copy — as it would post</summary>
+    <pre class="capbox">This is a placeholder caption hook for the example short.
+
+Replace this block with the approved caption copy for the clip. Keep every
+claim grounded in the clip transcript and let the first line carry the hook.
+
+#examplehashtag #placeholder #shortform</pre>
+    <p class="src"><strong>Suggested title:</strong> Example Clip Title | Example Show</p>
+  </details>
+  <details class="cap"><summary>Transcript (clip, fillers dropped)</summary>
+    <pre class="capbox">This is a synthetic placeholder transcript used to demonstrate the review-page layout. It contains no real interview or client content.</pre>
+  </details>
+  <div class="comments">
+    <div class="chead"><h3>Comments — Short 1</h3><span class="count">0</span></div>
+    <div class="composer" hidden>
+      <div class="ctime"></div>
+      <textarea placeholder="What needs to change here?"></textarea>
+      <div class="acts">
+        <button class="btn primary save" type="button">Save comment</button>
+        <button class="btn cancel" type="button">Cancel</button>
+        <span class="hint">Ctrl+Enter to save</span>
+      </div>
+    </div>
+    <p class="empty hint">No comments yet — play the short and click “Add comment at mm:ss”.</p>
+    <div class="clist"></div>
+  </div>
+</section>
+
+<section class="payload">
+  <div class="phead">
+    <h2>Copy feedback JSON</h2>
+    <button class="btn primary" type="button" data-copy>Copy JSON</button>
+  </div>
+  <p class="hint">Living preview — type: <code>video-review-comments</code>, version 1. One payload with this short and its comments, chronological.</p>
+  <pre id="payload"></pre>
+</section>
+
+</main>
+<footer>Example review page — template with synthetic placeholder media; not for publishing.</footer>
+<script>
+const PAGE='https://review.example.com/clips/example-short-001/';
+const fmt=t=>{t=Math.max(0,+t||0);const m=Math.floor(t/60);return m+':'+String(Math.floor(t-60*m)).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let updatePayload=()=>{};
+
+function setupLesson(sec){
+  const key=sec.dataset.key, v=sec.querySelector('video'), btn=sec.querySelector('.add');
+  const composer=sec.querySelector('.composer'), ctime=sec.querySelector('.ctime');
+  const ta=sec.querySelector('.composer textarea'), saveBtn=sec.querySelector('.composer .save');
+  const listEl=sec.querySelector('.clist'), emptyEl=sec.querySelector('.empty'), countEl=sec.querySelector('.count');
+  let items=[];
+  try{items=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(items))items=[]}catch(e){items=[]}
+  let pending=null, editing=null;
+
+  const persist=()=>localStorage.setItem(key,JSON.stringify(items));
+  const labelAdd=()=>{btn.textContent='Add comment at '+fmt(v.currentTime)};
+  v.addEventListener('timeupdate',labelAdd);
+  v.addEventListener('seeked',labelAdd);
+  v.addEventListener('loadedmetadata',labelAdd);
+
+  btn.addEventListener('click',()=>{
+    v.pause(); labelAdd();
+    pending={t:+v.currentTime.toFixed(2)};
+    editing=null;
+    ctime.textContent='Comment at '+fmt(pending.t);
+    composer.hidden=false; ta.value=''; ta.focus();
+    composer.scrollIntoView({block:'nearest'});
+  });
+  sec.querySelector('.cancel').addEventListener('click',()=>{composer.hidden=true;pending=null});
+  saveBtn.addEventListener('click',()=>{
+    const body=ta.value.trim(); if(!body){ta.focus();return}
+    if(!pending) return;
+    items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:pending.t,body});
+    persist(); composer.hidden=true; pending=null; render();
+  });
+  ta.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault(); saveBtn.click()}});
+
+  function render(){
+    items.sort((a,b)=>a.t-b.t);
+    listEl.innerHTML=items.map(it=>{
+      const txt=esc(it.body);
+      if(editing===it.id){
+        return '<div class="citem" data-id="'+it.id+'">'
+          +'<div class="crow"><button class="nts" type="button" data-t="'+it.t+'" title="Seek to this time">'+fmt(it.t)+'</button></div>'
+          +'<textarea class="edit">'+txt+'</textarea>'
+          +'<div class="acts"><button class="btn primary esave" type="button">Save</button>'
+          +'<button class="btn ecancel" type="button">Cancel</button>'
+          +'<span class="hint">Ctrl+Enter to save</span></div></div>';
+      }
+      return '<div class="citem" data-id="'+it.id+'">'
+        +'<div class="crow"><button class="nts" type="button" data-t="'+it.t+'" title="Seek to this time">'+fmt(it.t)+'</button>'
+        +'<span class="cacts"><button class="editbtn" type="button">Edit</button>'
+        +'<button class="del" type="button">Delete</button></span></div>'
+        +'<div class="nb">'+txt+'</div></div>';
+    }).join('');
+    countEl.textContent=items.length;
+    emptyEl.hidden=items.length>0;
+    if(editing){const e=listEl.querySelector('textarea.edit'); if(e){e.focus(); e.setSelectionRange(e.value.length,e.value.length)}}
+    updatePayload();
+  }
+
+  listEl.addEventListener('click',e=>{
+    const ts=e.target.closest('.nts'); if(ts){v.currentTime=+ts.dataset.t; return}
+    const ed=e.target.closest('.editbtn'); if(ed){editing=ed.closest('.citem').dataset.id; render(); return}
+    const es=e.target.closest('.esave');
+    if(es){ const box=listEl.querySelector('textarea.edit'); const body=box.value.trim(); if(!body){box.focus();return}
+      items=items.map(x=>x.id===editing?{id:x.id,t:x.t,body}:x); editing=null; persist(); render(); return }
+    const ec=e.target.closest('.ecancel'); if(ec){editing=null; render(); return}
+    const d=e.target.closest('.del'); if(!d) return;
+    if(!d.dataset.armed){d.dataset.armed='1';d.textContent='Delete?';
+      setTimeout(()=>{if(d.isConnected){delete d.dataset.armed;d.textContent='Delete'}},3000);return}
+    const id=d.closest('.citem').dataset.id;
+    items=items.filter(x=>x.id!==id); if(editing===id)editing=null; persist(); render();
+  });
+  listEl.addEventListener('keydown',e=>{
+    if(!e.target.matches('textarea.edit')) return;
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault(); const b=listEl.querySelector('.esave'); if(b)b.click()}
+    if(e.key==='Escape'){editing=null; render()}
+  });
+
+  labelAdd();
+  render();
+  return {code:sec.dataset.lesson,title:sec.dataset.title,video:sec.dataset.video,dur:sec.dataset.dur,
+          get items(){return items}};
+}
+
+const LESSONS=[...document.querySelectorAll('section.lesson')].map(setupLesson);
+const payloadEl=document.getElementById('payload');
+function buildPayload(){
+  return {type:'video-review-comments',version:1,
+    lessons:LESSONS.map(L=>({
+      lesson:L.code,title:L.title,video_file:L.video,duration:L.dur,page_url:PAGE,
+      comments:L.items.slice().sort((a,b)=>a.t-b.t).map((c,i)=>({n:i+1,timestamp:fmt(c.t),seconds:c.t,text:c.body}))
+    }))};
+}
+updatePayload=()=>{payloadEl.textContent=JSON.stringify(buildPayload(),null,2)};
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  const s=JSON.stringify(buildPayload(),null,2);
+  try{await navigator.clipboard.writeText(s)}
+  catch(err){const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
+  const t=b.textContent; b.textContent='Copied'; setTimeout(()=>b.textContent=t,1500);
+}));
+updatePayload();
+</script>
+</body></html>
